@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0c10" />
+  <title>CashFlowOS</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #14161d;
+      --surface-2: #1c1f29;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .badge-mode {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .big-amount {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0;
+      letter-spacing: -0.5px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .inv { color: var(--accent); }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+    .row-item:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      cursor: pointer;
+      z-index: 20;
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 0 10px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: var(--text);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 16px 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      margin: 4px 4px 0 0;
+    }
+    .checkbox-pill.checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">CashFlowOS</div>
+      <div class="badge-mode" id="modeBadge">Buku: Pribadi</div>
+    </div>
+
+    <div id="subTabsWrap" class="sub-tabs">
+      <button class="sub-tab active" data-tab="ringkasan" onclick="switchSubTab('ringkasan')">Ringkasan</button>
+      <button class="sub-tab" data-tab="transaksi" onclick="switchSubTab('transaksi')">Transaksi</button>
+      <button class="sub-tab" data-tab="statistik" onclick="switchSubTab('statistik')">Statistik</button>
+      <button class="sub-tab" data-tab="tracker" onclick="switchSubTab('tracker')">Tracker</button>
+    </div>
+
+    <div id="viewContent"></div>
+  </div>
+
+  <button class="fab" id="fabBtn" onclick="openTxModal()">+ Catat</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-pribadi" onclick="switchBook('pribadi')">
+      <span>Pribadi</span>
+    </button>
+    <button class="nav-btn" id="nav-bisnis" onclick="switchBook('bisnis')">
+      <span>Bisnis</span>
+    </button>
+    <button class="nav-btn" id="nav-pengaturan" onclick="switchBook('pengaturan')">
+      <span>Pengaturan</span>
+    </button>
+  </nav>
+
+  <!-- Modal Transaksi -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Catat Transaksi</div>
+        <button class="btn btn-secondary" onclick="closeModal('txModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveTransaction(event)">
+        <div class="field">
+          <label>Jenis</label>
+          <select id="txType">
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+            <option value="investment">Investasi / Tabungan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nominal (Rp)</label>
+          <input type="number" id="txAmount" min="0" step="1" value="0" required />
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <input type="text" id="txCategory" placeholder="Contoh: Makan & Minum, Gaji, Operasional" required />
+        </div>
+        <div class="field">
+          <label>Catatan</label>
+          <input type="text" id="txNote" placeholder="Opsional" />
+        </div>
+        <div class="field">
+          <label>Rekening / Sumber Dana</label>
+          <select id="txAccount"></select>
+        </div>
+        <div class="field">
+          <label>Tanggal</label>
+          <input type="date" id="txDate" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('txModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Rekening -->
+  <div class="modal-backdrop" id="accModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Tambah Rekening</div>
+        <button class="btn btn-secondary" onclick="closeModal('accModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveAccount(event)">
+        <div class="field">
+          <label>Nama Rekening</label>
+          <input type="text" id="accName" placeholder="Contoh: BCA, GoPay, Kas Tunai" required />
+        </div>
+        <div class="field">
+          <label>Saldo Awal (Rp)</label>
+          <input type="number" id="accBalance" min="0" step="1" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('accModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kewajiban / Tagihan -->
+  <div class="modal-backdrop" id="billModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Tambah Kewajiban / Tagihan</div>
+        <button class="btn btn-secondary" onclick="closeModal('billModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveBill(event)">
+        <div class="field">
+          <label>Nama Tagihan</label>
+          <input type="text" id="billName" placeholder="Contoh: Internet, Listrik, Cicilan" required />
+        </div>
+        <div class="field">
+          <label>Nominal (Rp)</label>
+          <input type="number" id="billAmount" min="0" step="1" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('billModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Budget -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Tambah Budget Kategori</div>
+        <button class="btn btn-secondary" onclick="closeModal('budgetModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveBudget(event)">
+        <div class="field">
+          <label>Nama Kategori</label>
+          <input type="text" id="budgetCat" placeholder="Contoh: Makan & Minum" required />
+        </div>
+        <div class="field">
+          <label>Batas Anggaran Bulanan (Rp)</label>
+          <input type="number" id="budgetLimit" min="0" step="1" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('budgetModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Goal -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div class="card-title">Tambah Target Tabungan</div>
+        <button class="btn btn-secondary" onclick="closeModal('goalModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveGoal(event)">
+        <div class="field">
+          <label>Nama Target</label>
+          <input type="text" id="goalName" placeholder="Contoh: Dana Darurat" required />
+        </div>
+        <div class="field">
+          <label>Target Nominal (Rp)</label>
+          <input type="number" id="goalTarget" min="0" step="1" value="0" required />
+        </div>
+        <div class="field">
+          <label>Dana Terkumpul Saat Ini (Rp)</label>
+          <input type="number" id="goalSaved" min="0" step="1" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('goalModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cashflowos_android_persistent_v1";
+    let memoryStore = null;
+
+    function createCleanState() {
+      return {
+        book: "pribadi",
+        subTab: "ringkasan",
+        pribadi: {
+          accounts: [],
+          bills: [],
+          transactions: [],
+          budgets: [],
+          goals: []
+        },
+        bisnis: {
+          accounts: [],
+          bills: [],
+          transactions: [],
+          budgets: [],
+          goals: []
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.pribadi && parsed.bisnis) {
+            parsed.pribadi.bills = parsed.pribadi.bills || [];
+            parsed.bisnis.bills = parsed.bisnis.bills || [];
+            return parsed;
+          }
+        }
+      } catch (e) {
+        if (memoryStore) return memoryStore;
+      }
+      const fresh = createCleanState();
+      memoryStore = fresh;
+      return fresh;
+    }
+
+    function saveState() {
+      memoryStore = state;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+
+    function formatRp(num) {
+      const n = Number(num) || 0;
+      const sign = n < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return sign + "Rp" + abs;
+    }
+
+    function currentLedger() {
+      return state.book === "bisnis" ? state.bisnis : state.pribadi;
+    }
+
+    function switchBook(book) {
+      state.book = book;
+      saveState();
+      document.getElementById("nav-pribadi").classList.toggle("active", book === "pribadi");
+      document.getElementById("nav-bisnis").classList.toggle("active", book === "bisnis");
+      document.getElementById("nav-pengaturan").classList.toggle("active", book === "pengaturan");
+
+      const badge = document.getElementById("modeBadge");
+      const subTabsWrap = document.getElementById("subTabsWrap");
+      const fabBtn = document.getElementById("fabBtn");
+
+      if (book === "pengaturan") {
+        badge.textContent = "Pengaturan";
+        subTabsWrap.style.display = "none";
+        fabBtn.style.display = "none";
+      } else {
+        badge.textContent = book === "bisnis" ? "Buku: Bisnis" : "Buku: Pribadi";
+        subTabsWrap.style.display = "grid";
+        fabBtn.style.display = "block";
+      }
+      render();
+    }
+
+    function switchSubTab(tab) {
+      state.subTab = tab;
+      saveState();
+      document.querySelectorAll(".sub-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function getTotals(ledger) {
+      let income = 0;
+      let expense = 0;
+      let investment = 0;
+      for (const tx of ledger.transactions) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "income") income += amt;
+        else if (tx.type === "expense") expense += amt;
+        else if (tx.type === "investment") investment += amt;
+      }
+      const totalAccBalance = ledger.accounts.reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+      const dailyAccBalance = ledger.accounts
+        .filter((a) => a.included !== false)
+        .reduce((sum, a) => sum + (Number(a.balance) || 0), 0);
+      const pendingBills = (ledger.bills || [])
+        .filter((b) => !b.paid)
+        .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+      const netCashflow = income - expense - investment;
+      return { income, expense, investment, totalAccBalance, dailyAccBalance, pendingBills, netCashflow };
+    }
+
+    function render() {
+      const container = document.getElementById("viewContent");
+      if (state.book === "pengaturan") {
+        container.innerHTML = renderSettings();
+        return;
+      }
+      const ledger = currentLedger();
+      if (state.subTab === "ringkasan") container.innerHTML = renderRingkasan(ledger);
+      else if (state.subTab === "transaksi") container.innerHTML = renderTransaksi(ledger);
+      else if (state.subTab === "statistik") container.innerHTML = renderStatistik(ledger);
+      else if (state.subTab === "tracker") container.innerHTML = renderTracker(ledger);
+    }
+
+    function renderRingkasan(ledger) {
+      const t = getTotals(ledger);
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const remDays = Math.max(1, daysInMonth - now.getDate() + 1);
+      const safeToSpend = Math.max(0, t.dailyAccBalance - t.pendingBills);
+      const dailySafe = Math.floor(safeToSpend / remDays);
+
+      const pillsHtml = ledger.accounts.length
+        ? `<div style="margin-top:10px;">
+            <div class="muted" style="font-size:12px;margin-bottom:4px;">Rekening yang dihitung (ketuk untuk ubah):</div>
+            ${ledger.accounts.map((a, idx) => `
+              <button type="button" class="checkbox-pill ${a.included !== false ? "checked" : ""}" onclick="toggleAccountInclude(${idx})">
+                ${a.included !== false ? "✓" : "○"} ${escapeHtml(a.name)} (${formatRp(a.balance)})
+              </button>
+            `).join("")}
+          </div>`
+        : "";
+
+      const billsHtml = (ledger.bills || []).length
+        ? ledger.bills.map((b, idx) => `
+            <div class="row-item">
+              <div>
+                <div style="font-weight:600;font-size:14px;${b.paid ? "text-decoration:line-through;opacity:0.6;" : ""}">${escapeHtml(b.name)}</div>
+                <div class="muted">${b.paid ? "Sudah dibayar" : "Belum dibayar"}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="${b.paid ? "muted" : "neg"}" style="font-weight:700;">-${formatRp(b.amount)}</span>
+                <button class="btn btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="toggleBillPaid(${idx})">${b.paid ? "Batal" : "Lunas"}</button>
+                <button class="btn btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="deleteBill(${idx})">Hapus</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">Belum ada tagihan / kewajiban (Rp0).</div>`;
+
+      const accountsHtml = ledger.accounts.length
+        ? ledger.accounts.map((a, idx) => `
+            <div class="row-item">
+              <div>
+                <div style="font-weight:600;font-size:14px;">${escapeHtml(a.name)}</div>
+                <div class="muted">${a.included !== false ? "Masuk hitungan harian" : "Disisihkan / tabungan"}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="font-weight:700;">${formatRp(a.balance)}</div>
+                <button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;" onclick="deleteAccount(${idx})">Hapus</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">Belum ada rekening (Rp0).</div>`;
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Arus Kas</div>
+            <span class="muted">Bulan berjalan</span>
+          </div>
+          <div class="big-amount">${formatRp(t.netCashflow)}</div>
+          <div class="grid-3">
+            <div class="metric-box">
+              <div class="metric-label">Pemasukan</div>
+              <div class="metric-val pos">${formatRp(t.income)}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Pengeluaran</div>
+              <div class="metric-val neg">${formatRp(t.expense)}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Investasi</div>
+              <div class="metric-val inv">${formatRp(t.investment)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Aman Dipakai</div>
+            <span class="muted">${remDays} hari lagi</span>
+          </div>
+          <div class="big-amount">${formatRp(safeToSpend)}</div>
+          <div class="muted">Sekitar ${formatRp(dailySafe)} per hari sampai akhir bulan</div>
+          ${pillsHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kewajiban Disisihkan</div>
+            <button class="btn btn-secondary" onclick="openModal('billModal')">+ Tagihan</button>
+          </div>
+          ${billsHtml}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Rekening</div>
+            <button class="btn btn-secondary" onclick="openModal('accModal')">+ Rekening</button>
+          </div>
+          ${accountsHtml}
+        </div>
+      `;
+    }
+
+    function renderTransaksi(ledger) {
+      if (!ledger.transactions.length) {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Catatan Transaksi</div>
+              <span class="muted">0 transaksi</span>
+            </div>
+            <div class="empty-state">Belum ada transaksi tercatat. Tekan <strong>+ Catat</strong> untuk mulai.</div>
+          </div>
+        `;
+      }
+
+      const items = ledger.transactions.slice().reverse().map((tx) => {
+        const isInc = tx.type === "income";
+        const isInv = tx.type === "investment";
+        const cls = isInc ? "pos" : (isInv ? "inv" : "neg");
+        const prefix = isInc ? "+" : (isInv ? "" : "-");
+        return `
+          <div class="row-item">
+            <div>
+              <div style="font-weight:600;font-size:14px;">${escapeHtml(tx.category)}</div>
+              <div class="muted">${escapeHtml(tx.date)} • ${escapeHtml(tx.account)} ${tx.note ? "• " + escapeHtml(tx.note) : ""}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="${cls}" style="font-weight:700;">${prefix}${formatRp(tx.amount)}</div>
+              <button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;margin-top:4px;" onclick="deleteTx('${tx.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Catatan Transaksi</div>
+            <span class="muted">${ledger.transactions.length} transaksi</span>
+          </div>
+          ${items}
+        </div>
+      `;
+    }
+
+    function renderStatistik(ledger) {
+      const t = getTotals(ledger);
+      const netWorth = t.totalAccBalance + t.investment;
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kekayaan Bersih</div>
+            <span class="muted">Real-time</span>
+          </div>
+          <div class="big-amount">${formatRp(netWorth)}</div>
+          <div class="muted">Total saldo rekening (${formatRp(t.totalAccBalance)}) + investasi (${formatRp(t.investment)})</div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">Ringkasan Total</div>
+          <div class="row-item"><span>Total Pemasukan</span><strong class="pos">${formatRp(t.income)}</strong></div>
+          <div class="row-item"><span>Total Pengeluaran</span><strong class="neg">${formatRp(t.expense)}</strong></div>
+          <div class="row-item"><span>Total Investasi</span><strong class="inv">${formatRp(t.investment)}</strong></div>
+        </div>
+      `;
+    }
+
+    function renderTracker(ledger) {
+      const budgetsHtml = ledger.budgets.length
+        ? ledger.budgets.map((b, idx) => {
+            const spent = ledger.transactions
+              .filter((tx) => tx.type === "expense" && tx.category.toLowerCase() === b.category.toLowerCase())
+              .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+            const limit = Math.max(1, Number(b.limit) || 0);
+            const pct = Math.min(100, Math.round((spent / limit) * 100));
+            return `
+              <div class="row-item" style="display:block;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${escapeHtml(b.category)}</strong>
+                  <button class="btn btn-secondary" style="padding:2px 8px;font-size:11px;" onclick="deleteBudget(${idx})">Hapus</button>
+                </div>
+                <div class="muted" style="margin-top:4px;">${formatRp(spent)} / ${formatRp(b.limit)} (${pct}%)</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state">Belum ada budget kategori (Rp0).</div>`;
+
+      const goalsHtml = ledger.goals.length
+        ? ledger.goals.map((g, idx) => {
+            const saved = Number(g.saved) || 0;
+            const target = Math.max(1, Number(g.target) || 0);
+            const pct = Math.min(100, Math.round((saved / target) * 100));
+            return `
+              <div class="row-item" style="display:block;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${escapeHtml(g.name)}</strong>
+                  <button class="btn btn-secondary" style="padding:2px 8px;font-size:11px;" onclick="deleteGoal(${idx})">Hapus</button>
+                </div>
+                <div class="muted" style="margin-top:4px;">${formatRp(saved)} / ${formatRp(g.target)} (${pct}%)</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state">Belum ada target tabungan (Rp0).</div>`;
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Budget Tracker</div>
+            <button class="btn btn-secondary" onclick="openModal('budgetModal')">+ Budget</button>
+          </div>
+          ${budgetsHtml}
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Goal Tracker</div>
+            <button class="btn btn-secondary" onclick="openModal('goalModal')">+ Target</button>
+          </div>
+          ${goalsHtml}
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">Penyimpanan Permanen Android</div>
+          <p class="muted">Aplikasi ini menggunakan <strong>WebViewAssetLoader (HTTPS virtual origin)</strong> dan <strong>DOM Storage</strong> persisten sehingga data tetap aman meskipun aplikasi di-<em>force close</em> atau HP di-<em>restart</em>.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">Reset Data</div>
+          <p class="muted" style="margin-bottom:12px;">Kembalikan seluruh data Pribadi dan Bisnis ke kondisi awal (0 / kosong).</p>
+          <button class="btn btn-danger" onclick="resetAllData()">Reset Semua ke 0</button>
+        </div>
+      `;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openTxModal() {
+      const ledger = currentLedger();
+      const sel = document.getElementById("txAccount");
+      sel.innerHTML = ledger.accounts.length
+        ? ledger.accounts.map((a) => `<option value="${escapeAttr(a.name)}">${escapeHtml(a.name)}</option>`).join("")
+        : `<option value="Kas Utama">Kas Utama</option>`;
+      document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
+      openModal("txModal");
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const ledger = currentLedger();
+      const type = document.getElementById("txType").value;
+      const amount = Number(document.getElementById("txAmount").value) || 0;
+      const category = document.getElementById("txCategory").value.trim() || "Umum";
+      const note = document.getElementById("txNote").value.trim();
+      const account = document.getElementById("txAccount").value;
+      const date = document.getElementById("txDate").value;
+
+      if (!ledger.accounts.length) {
+        ledger.accounts.push({ name: account, balance: 0, included: true });
+      }
+      const accObj = ledger.accounts.find((a) => a.name === account);
+      if (accObj) {
+        if (type === "income") accObj.balance = (Number(accObj.balance) || 0) + amount;
+        else accObj.balance = (Number(accObj.balance) || 0) - amount;
+      }
+
+      ledger.transactions.push({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        type,
+        amount,
+        category,
+        note,
+        account,
+        date
+      });
+
+      saveState();
+      closeModal("txModal");
+      e.target.reset();
+      document.getElementById("txAmount").value = "0";
+      render();
+    }
+
+    function deleteTx(id) {
+      const ledger = currentLedger();
+      const idx = ledger.transactions.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const tx = ledger.transactions[idx];
+      const accObj = ledger.accounts.find((a) => a.name === tx.account);
+      if (accObj) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "income") accObj.balance = (Number(accObj.balance) || 0) - amt;
+        else accObj.balance = (Number(accObj.balance) || 0) + amt;
+      }
+      ledger.transactions.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function saveAccount(e) {
+      e.preventDefault();
+      const ledger = currentLedger();
+      const name = document.getElementById("accName").value.trim();
+      const balance = Number(document.getElementById("accBalance").value) || 0;
+      if (!name) return;
+      ledger.accounts.push({ name, balance, included: true });
+      saveState();
+      closeModal("accModal");
+      e.target.reset();
+      document.getElementById("accBalance").value = "0";
+      render();
+    }
+
+    function toggleAccountInclude(idx) {
+      const ledger = currentLedger();
+      if (!ledger.accounts[idx]) return;
+      ledger.accounts[idx].included = ledger.accounts[idx].included === false ? true : false;
+      saveState();
+      render();
+    }
+
+    function deleteAccount(idx) {
+      const ledger = currentLedger();
+      ledger.accounts.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function saveBill(e) {
+      e.preventDefault();
+      const ledger = currentLedger();
+      const name = document.getElementById("billName").value.trim();
+      const amount = Number(document.getElementById("billAmount").value) || 0;
+      if (!name) return;
+      ledger.bills.push({ name, amount, paid: false });
+      saveState();
+      closeModal("billModal");
+      e.target.reset();
+      document.getElementById("billAmount").value = "0";
+      render();
+    }
+
+    function toggleBillPaid(idx) {
+      const ledger = currentLedger();
+      if (!ledger.bills[idx]) return;
+      ledger.bills[idx].paid = !ledger.bills[idx].paid;
+      saveState();
+      render();
+    }
+
+    function deleteBill(idx) {
+      const ledger = currentLedger();
+      ledger.bills.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function saveBudget(e) {
+      e.preventDefault();
+      const ledger = currentLedger();
+      const category = document.getElementById("budgetCat").value.trim();
+      const limit = Number(document.getElementById("budgetLimit").value) || 0;
+      if (!category) return;
+      ledger.budgets.push({ category, limit });
+      saveState();
+      closeModal("budgetModal");
+      e.target.reset();
+      document.getElementById("budgetLimit").value = "0";
+      render();
+    }
+
+    function deleteBudget(idx) {
+      const ledger = currentLedger();
+      ledger.budgets.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function saveGoal(e) {
+      e.preventDefault();
+      const ledger = currentLedger();
+      const name = document.getElementById("goalName").value.trim();
+      const target = Number(document.getElementById("goalTarget").value) || 0;
+      const saved = Number(document.getElementById("goalSaved").value) || 0;
+      if (!name) return;
+      ledger.goals.push({ name, target, saved });
+      saveState();
+      closeModal("goalModal");
+      e.target.reset();
+      document.getElementById("goalTarget").value = "0";
+      document.getElementById("goalSaved").value = "0";
+      render();
+    }
+
+    function deleteGoal(idx) {
+      const ledger = currentLedger();
+      ledger.goals.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function resetAllData() {
+      const keepBook = state.book;
+      state = createCleanState();
+      state.book = keepBook;
+      saveState();
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
